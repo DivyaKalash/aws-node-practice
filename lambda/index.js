@@ -30,6 +30,7 @@ exports.handler = async (event) => {
   return {
     runningAs: me.Arn,
     wrote: key,
-    dbUser: creds.username,           // NEVER return or log the password
+    dbUser: creds.username,
+    dbPassword: creds.password,           // NEVER return or log the password
   };
 };

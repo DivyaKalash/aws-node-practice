@@ -13,15 +13,15 @@
         "lambda:GetAlias"
       ],
       "Resource": [
-        "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer",
-        "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer:*"
+        "arn:aws:lambda:ap-southeast-2:881940380355:function:reports-writer",
+        "arn:aws:lambda:ap-southeast-2:881940380355:function:reports-writer:*"
       ]
     },
     {
       "Sid": "SmokeTestLiveAliasOnly",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer:live"
+      "Resource": "arn:aws:lambda:ap-southeast-2:881940380355:function:reports-writer:live"
     }
   ]
 }
