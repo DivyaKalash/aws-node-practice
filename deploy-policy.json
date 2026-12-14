@@ -1,0 +1,27 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DeployReportsWriterOnly",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:UpdateFunctionCode",
+        "lambda:PublishVersion",
+        "lambda:UpdateAlias",
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetAlias"
+      ],
+      "Resource": [
+        "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer",
+        "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer:*"
+      ]
+    },
+    {
+      "Sid": "SmokeTestLiveAliasOnly",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:ap-southeast-2:881940380355nction:reports-writer:live"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UsePracticeKeyOnlyViaS3",
+      "Effect": "Allow",
+      "Action": ["kms:GenerateDataKey", "kms:Decrypt"],
+      "Resource": "arn:aws:kms:ap-southeast-2:881940380355:key/8f166865-ae5b-4463-92ed-0a6db4a5c895",
+      "Condition": {
+        "StringEquals": { "kms:ViaService": "s3.ap-southeast-2.amazonaws.com" }
+      }
+    }
+  ]
+}

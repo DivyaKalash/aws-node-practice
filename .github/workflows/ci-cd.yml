@@ -1,0 +1,62 @@
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read            # least privilege for GITHUB_TOKEN by default
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  deploy:
+    needs: test                                   # only if tests passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write                             # allow requesting the OIDC token
+      contents: read
+    env:
+      FUNCTION: reports-writer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to AWS with OIDC (no stored keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::881940380355:role/github-deploy-reports
+          aws-region: ap-southeast-2
+
+      - name: Who am I?
+        run: aws sts get-caller-identity
+
+      - name: Package
+        run: cd lambda && zip -q function.zip index.js
+
+      - name: Deploy new version and move the live alias
+        run: |
+          aws lambda update-function-code --function-name $FUNCTION --zip-file fileb://lambda/function.zip > /dev/null
+          aws lambda wait function-updated --function-name $FUNCTION
+          VERSION=$(aws lambda publish-version --function-name $FUNCTION \
+            --description "commit ${GITHUB_SHA::7}" --query Version --output text)
+          aws lambda update-alias --function-name $FUNCTION --name live --function-version $VERSION > /dev/null
+          echo "Deployed version $VERSION (commit ${GITHUB_SHA::7}) to alias live"
+
+      - name: Smoke test the live alias
+        run: |
+          aws lambda invoke --function-name $FUNCTION --qualifier live \
+            --payload '{}' --cli-binary-format raw-in-base64-out out.json
+          cat out.json
+          grep -q '"runningAs"' out.json      # fails the job if the function errored
